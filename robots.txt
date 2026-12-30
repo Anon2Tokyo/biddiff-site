@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://anon2tokyo.github.io/biddiff-site/sitemap.xml
