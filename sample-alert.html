@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sample Verified Alert — W912DY-27-R-0014 · BidDiff</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #FAF9F6;
+      --white: #FFFFFF;
+      --ink: #141413;
+      --muted: #6B665E;
+      --hairline: #E4E0D6;
+      --navy: #162B49;
+      --del-bg: #FDF2F2;
+      --del-bd: #F5C2C2;
+      --del-ink: #8E1B1B;
+      --add-bg: #F1F8F4;
+      --add-bd: #B7DEC8;
+      --add-ink: #14532D;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      padding: 28px 20px 60px;
+      line-height: 1.55;
+    }
+    .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+    .serif { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; }
+    .container { max-width: 780px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 22px;
+      font-size: 13px;
+    }
+    .topbar a { color: var(--navy); text-decoration: none; font-weight: 500; }
+    .topbar a:hover { text-decoration: underline; }
+    .dossier {
+      background: var(--white);
+      border: 1px solid #CCC6B8;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 16px 36px -24px rgba(20, 20, 19, 0.16);
+    }
+    .head {
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 26px 28px;
+    }
+    .head-kicker {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #B7C7DF;
+      margin-bottom: 8px;
+    }
+    .head h1 {
+      margin: 0 0 10px;
+      font-size: 32px;
+      line-height: 1.1;
+    }
+    .head-meta {
+      font-size: 12px;
+      color: #DCE5F2;
+    }
+    .body { padding: 24px 28px; }
+    .change {
+      border: 1px solid var(--hairline);
+      border-radius: 5px;
+      padding: 18px;
+      margin-bottom: 18px;
+      background: var(--paper);
+    }
+    .change-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .cat {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #8E1B1B;
+      letter-spacing: 0.04em;
+    }
+    .stamp {
+      background: #132A23;
+      color: #D8F3E5;
+      font-size: 10.5px;
+      padding: 3px 8px;
+      border-radius: 3px;
+      letter-spacing: 0.05em;
+    }
+    .impact {
+      font-size: 14px;
+      color: var(--ink);
+      margin: 0 0 14px;
+    }
+    .diff-table {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      font-size: 12px;
+    }
+    @media (max-width: 640px) { .diff-table { grid-template-columns: 1fr; } }
+    .box { padding: 11px 12px; border-radius: 4px; }
+    .old { background: var(--del-bg); border: 1px solid var(--del-bd); color: var(--del-ink); }
+    .new { background: var(--add-bg); border: 1px solid var(--add-bd); color: var(--add-ink); }
+    .box strong { display: block; font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 5px; }
+    .note { margin-top: 10px; font-size: 11.5px; color: var(--muted); }
+    .foot {
+      text-align: center;
+      padding: 18px 28px 24px;
+      border-top: 1px solid var(--hairline);
+      font-size: 13px;
+    }
+    .foot a { color: var(--navy); font-weight: 600; text-decoration: none; }
+    .foot a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a href="index.html">← Back to BidDiff</a>
+      <span class="mono" style="color:#7A756D;font-size:11.5px;">SAMPLE EMAIL DOSSIER · DUAL-VERIFIED</span>
+    </div>
+
+    <div class="dossier">
+      <div class="head">
+        <div class="head-kicker mono">BIDDIFF · VERIFIED SAM.GOV AMENDMENT ALERT</div>
+        <h1 class="serif">Federal Facility Janitorial Services (Amendment 0002)</h1>
+        <div class="head-meta mono">Notice ID: W912DY-27-R-0014 · NAICS 561720 · Verified High: 2 · Flagged: 0 · Missed Regex Signals: 0</div>
+      </div>
+
+      <div class="body">
+        <div class="change">
+          <div class="change-top">
+            <span class="cat mono">[HIGH] DEADLINE &amp; CEILING · OLD P.1 → NEW P.1</span>
+            <span class="stamp mono">VERIFIED_HIGH</span>
+          </div>
+          <p class="impact">
+            <strong>Impact Summary:</strong> Submission deadline extended by 14 days and base-year contract ceiling raised by $75,000.<br>
+            <strong>Suggested Action:</strong> Update bid calendar to January 26, 2027 (4:00 PM EST) and re-check price-to-win ceiling.
+          </p>
+          <div class="diff-table mono">
+            <div class="box old">
+              <strong>Before (SOW_v1_original.pdf)</strong>
+              Section 1.1 Proposal Submission Deadline: January 12, 2027 at 2:00 PM EST.<br>
+              Section 1.2 Estimated Contract Ceiling: $450,000 per base year.
+            </div>
+            <div class="box new">
+              <strong>After (SOW_v2_amendment0002.pdf)</strong>
+              Section 1.1 Proposal Submission Deadline: January 26, 2027 at 4:00 PM EST.<br>
+              Section 1.2 Estimated Contract Ceiling: $525,000 per base year.
+            </div>
+          </div>
+          <div class="note mono">Verifier: Exact verbatim match confirmed on old p.1 / new p.1.</div>
+        </div>
+
+        <div class="change">
+          <div class="change-top">
+            <span class="cat mono">[HIGH] SCOPE &amp; INSURANCE · OLD P.2 → NEW P.2</span>
+            <span class="stamp mono">VERIFIED_HIGH</span>
+          </div>
+          <p class="impact">
+            <strong>Impact Summary:</strong> Added Saturday weekend cleaning, expanded facility footprint by 9,500 sq ft (Annex C), and doubled General Liability insurance minimum.<br>
+            <strong>Suggested Action:</strong> Re-estimate staffing hours for weekend shift + Annex C and request $2,000,000 COI quote from broker.
+          </p>
+          <div class="diff-table mono">
+            <div class="box old">
+              <strong>Before (SOW_v1_original.pdf)</strong>
+              Section 2.3 Cleaning Schedule: Monday through Friday, 6:00 PM to 10:00 PM.<br>
+              Section 2.4 Covered Facilities: Building A and Building B (42,000 sq ft total).<br>
+              Section 3.1 Insurance Requirement: General Liability minimum $1,000,000.
+            </div>
+            <div class="box new">
+              <strong>After (SOW_v2_amendment0002.pdf)</strong>
+              Section 2.3 Cleaning Schedule: Monday through Saturday (weekend cleaning added for Building A and Building B).<br>
+              Section 2.4 Covered Facilities: Building A, Building B, and Annex C (51,500 sq ft total).<br>
+              Section 3.1 Insurance Requirement: General Liability minimum $2,000,000.
+            </div>
+          </div>
+          <div class="note mono">Verifier: Exact verbatim match confirmed on old p.2 / new p.2.</div>
+        </div>
+      </div>
+
+      <div class="foot">
+        <a href="index.html#pricing">Start monitoring your active SAM.gov solicitations ($99/mo) →</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BidDiff — Verified SAM.gov Solicitation &amp; Amendment Intelligence</title>
+  <meta name="description" content="Daily page-by-page PDF diffing and dual-agent blind verification for SAM.gov federal solicitations. Built for small-business GovCon capture teams.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #FAF9F6;
+      --white: #FFFFFF;
+      --surface-muted: #F3F1EB;
+      --ink: #141413;
+      --ink-secondary: #4A4742;
+      --ink-muted: #7A756D;
+      --hairline: #E4E0D6;
+      --hairline-strong: #CCC6B8;
+      --navy: #162B49;
+      --navy-hover: #0E1D33;
+      --del-bg: #FDF2F2;
+      --del-border: #F5C2C2;
+      --del-ink: #8E1B1B;
+      --add-bg: #F1F8F4;
+      --add-border: #B7DEC8;
+      --add-ink: #14532D;
+      --stamp-bg: #132A23;
+      --stamp-ink: #D8F3E5;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .serif {
+      font-family: "Instrument Serif", Georgia, "Times New Roman", serif;
+      font-weight: 400;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* Navigation */
+    header {
+      border-bottom: 1px solid var(--hairline);
+      background: rgba(250, 249, 246, 0.92);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .nav-inner {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      background: var(--navy);
+      color: var(--paper);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 3px;
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+    nav a {
+      color: var(--ink-secondary);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: color 0.15s ease;
+    }
+    nav a:hover { color: var(--ink); }
+    .nav-cta {
+      background: var(--ink);
+      color: var(--paper) !important;
+      padding: 9px 16px;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+    .nav-cta:hover { background: var(--navy); }
+    @media (max-width: 680px) {
+      nav a:not(.nav-cta) { display: none; }
+    }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 64px;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.02fr 1.08fr;
+      gap: 52px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .hero { padding: 48px 0 44px; }
+      .hero-grid { grid-template-columns: 1fr; gap: 36px; }
+    }
+
+    .kicker {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .kicker::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--add-ink);
+      display: inline-block;
+    }
+
+    h1 {
+      font-size: clamp(42px, 5.2vw, 62px);
+      line-height: 1.04;
+      letter-spacing: -0.02em;
+      margin: 0 0 22px;
+      color: var(--ink);
+    }
+    h1 em {
+      font-style: italic;
+      color: var(--navy);
+    }
+
+    .hero-sub {
+      font-size: 16.5px;
+      line-height: 1.65;
+      color: var(--ink-secondary);
+      margin: 0 0 30px;
+      max-width: 490px;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 34px;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--navy);
+      color: #FFFFFF;
+      text-decoration: none;
+      padding: 13px 22px;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background 0.15s ease;
+    }
+    .btn-primary:hover { background: var(--navy-hover); }
+    .btn-link {
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      border-bottom: 1px solid var(--hairline-strong);
+      padding-bottom: 2px;
+      transition: border-color 0.15s ease;
+    }
+    .btn-link:hover { border-color: var(--ink); }
+
+    .proof-strip {
+      border-top: 1px solid var(--hairline);
+      padding-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 520px) {
+      .proof-strip { grid-template-columns: 1fr; }
+    }
+    .proof-item strong {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+    .proof-item span {
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.4;
+      display: block;
+    }
+
+    /* Dossier Card (Product Artifact) */
+    .dossier {
+      background: var(--white);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 6px;
+      box-shadow: 0 18px 40px -24px rgba(20, 20, 19, 0.16);
+      overflow: hidden;
+    }
+    .dossier-top {
+      background: var(--surface-muted);
+      border-bottom: 1px solid var(--hairline);
+      padding: 13px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .dossier-id {
+      font-size: 11.5px;
+      color: var(--ink);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .dossier-stamp {
+      background: var(--stamp-bg);
+      color: var(--stamp-ink);
+      font-size: 10.5px;
+      font-weight: 500;
+      padding: 3px 8px;
+      border-radius: 3px;
+      letter-spacing: 0.05em;
+    }
+    .dossier-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--hairline);
+      background: var(--white);
+    }
+    .tab-btn {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      padding: 11px 14px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      text-align: left;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--ink); background: var(--paper); }
+    .tab-btn.active {
+      color: var(--ink);
+      font-weight: 600;
+      border-bottom-color: var(--navy);
+      background: var(--white);
+    }
+    .dossier-body { padding: 18px; }
+    .diff-panel { display: none; }
+    .diff-panel.active { display: block; }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .redline {
+      border: 1px solid var(--hairline);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .rl-old {
+      background: var(--del-bg);
+      color: var(--del-ink);
+      padding: 11px 13px;
+      border-bottom: 1px solid var(--del-border);
+    }
+    .rl-new {
+      background: var(--add-bg);
+      color: var(--add-ink);
+      padding: 11px 13px;
+    }
+    .rl-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+      display: block;
+      margin-bottom: 4px;
+      opacity: 0.85;
+    }
+    .verifier-bar {
+      background: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: 4px;
+      padding: 10px 12px;
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .verifier-bar a {
+      color: var(--navy);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .verifier-bar a:hover { text-decoration: underline; }
+
+    /* Cost Strip */
+    .metrics-band {
+      border-bottom: 1px solid var(--hairline);
+      background: var(--white);
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+    @media (max-width: 740px) {
+      .metrics-grid { grid-template-columns: 1fr; }
+    }
+    .metric-cell {
+      padding: 28px 24px;
+      border-right: 1px solid var(--hairline);
+    }
+    .metric-cell:last-child { border-right: 0; }
+    @media (max-width: 740px) {
+      .metric-cell { border-right: 0; border-bottom: 1px solid var(--hairline); padding: 22px 0; }
+      .metric-cell:last-child { border-bottom: 0; }
+    }
+    .metric-num {
+      font-size: 28px;
+      line-height: 1.1;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .metric-desc {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+
+    /* Sections */
+    section.editorial {
+      padding: 72px 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .sec-head {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 36px;
+      align-items: end;
+      margin-bottom: 44px;
+    }
+    @media (max-width: 780px) {
+      .sec-head { grid-template-columns: 1fr; gap: 14px; }
+    }
+    .sec-head h2 {
+      font-size: clamp(32px, 3.8vw, 44px);
+      line-height: 1.08;
+      margin: 8px 0 0;
+      letter-spacing: -0.015em;
+    }
+    .sec-head p {
+      margin: 0;
+      color: var(--ink-secondary);
+      font-size: 15.5px;
+    }
+
+    /* Ledger Rows */
+    .ledger {
+      border-top: 1px solid var(--hairline-strong);
+    }
+    .ledger-row {
+      display: grid;
+      grid-template-columns: 90px 260px 1fr;
+      gap: 24px;
+      padding: 26px 0;
+      border-bottom: 1px solid var(--hairline);
+      align-items: baseline;
+    }
+    @media (max-width: 800px) {
+      .ledger-row { grid-template-columns: 1fr; gap: 8px; padding: 20px 0; }
+    }
+    .ledger-step {
+      font-size: 12px;
+      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+    }
+    .ledger-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+    .ledger-desc {
+      margin: 0;
+      color: var(--ink-secondary);
+      font-size: 14.5px;
+    }
+
+    /* Pricing */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    @media (max-width: 760px) {
+      .pricing-grid { grid-template-columns: 1fr; }
+    }
+    .plan {
+      background: var(--white);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 6px;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .plan.featured {
+      border-color: var(--navy);
+      box-shadow: inset 0 3px 0 0 var(--navy);
+    }
+    .plan-tag {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+    }
+    .plan h3 {
+      font-size: 28px;
+      margin: 0 0 6px;
+      line-height: 1.1;
+    }
+    .plan-price {
+      font-size: 36px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      margin: 14px 0 6px;
+    }
+    .plan-price span {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--ink-muted);
+    }
+    .plan-note {
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      margin: 0 0 22px;
+    }
+    .plan-list {
+      list-style: none;
+      padding: 18px 0 26px;
+      margin: 0;
+      border-top: 1px solid var(--hairline);
+    }
+    .plan-list li {
+      padding: 6px 0;
+      font-size: 14px;
+      color: var(--ink-secondary);
+      display: flex;
+      gap: 10px;
+    }
+    .plan-list li::before {
+      content: "—";
+      color: var(--navy);
+      font-weight: 600;
+    }
+    .btn-outline {
+      display: inline-block;
+      text-align: center;
+      width: 100%;
+      padding: 12px 18px;
+      border: 1px solid var(--ink);
+      color: var(--ink);
+      text-decoration: none;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .btn-outline:hover { background: var(--ink); color: var(--paper); }
+
+    footer {
+      padding: 36px 0 48px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    footer a {
+      color: var(--ink-secondary);
+      text-decoration: none;
+    }
+    footer a:hover { color: var(--ink); text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav-inner">
+      <a class="brand" href="#">
+        <span class="brand-mark mono">BD</span>
+        <span>BidDiff</span>
+      </a>
+      <nav>
+        <a href="#methodology">Methodology</a>
+        <a href="sample-alert.html">Sample Dossier</a>
+        <a href="#pricing">Pricing</a>
+        <a class="nav-cta" href="#pricing">Start Monitoring</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="kicker mono">SAM.GOV AMENDMENT INTELLIGENCE · WEEKDAYS 07:00 EST</div>
+          <h1 class="serif">Federal solicitations change silently. <em>Your bids shouldn't.</em></h1>
+          <p class="hero-sub">
+            Contracting officers upload revised SOW PDFs to SAM.gov without marking what changed inside. BidDiff monitors your NAICS codes and active Notice IDs daily, diffs every PDF page-by-page, and emails verbatim, dual-verified changes before deadlines or margins slip.
+          </p>
+          <div class="actions">
+            <a class="btn-primary" href="#pricing">Activate Daily Monitoring — $99/mo</a>
+            <a class="btn-link" href="sample-alert.html">Inspect full sample alert →</a>
+          </div>
+          <div class="proof-strip">
+            <div class="proof-item">
+              <strong>Zero-Hallucination Policy</strong>
+              <span>Every cited quote is matched verbatim against the raw PDF page range.</span>
+            </div>
+            <div class="proof-item">
+              <strong>Regex Safety Net</strong>
+              <span>Independent check across every added or removed date and dollar figure.</span>
+            </div>
+            <div class="proof-item">
+              <strong>Per-Document Pairing</strong>
+              <span>SOWs only diff against SOWs — never mixed with Wage Determinations.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dossier" aria-label="Verified amendment diff example">
+          <div class="dossier-top">
+            <span class="dossier-id mono">NOTICE W912DY-27-R-0014 · AMENDMENT 0002</span>
+            <span class="dossier-stamp mono">VERIFIED_HIGH · 0 MISSED SIGNALS</span>
+          </div>
+          <div class="dossier-tabs" role="tablist">
+            <button class="tab-btn active" type="button" data-tab="t1" role="tab" aria-selected="true">01 · Deadline &amp; Ceiling (p.1)</button>
+            <button class="tab-btn" type="button" data-tab="t2" role="tab" aria-selected="false">02 · Scope &amp; Insurance (p.2)</button>
+          </div>
+          <div class="dossier-body">
+            <div class="diff-panel active" id="t1">
+              <div class="meta-row mono">
+                <span>CATEGORY: DEADLINE / PRICING</span>
+                <span>OLD P.1 → NEW P.1</span>
+              </div>
+              <div class="redline mono">
+                <div class="rl-old">
+                  <span class="rl-label">− Before (SOW_v1_original.pdf)</span>
+                  Section 1.1 Proposal Submission Deadline: January 12, 2027 at 2:00 PM EST.<br>
+                  Section 1.2 Estimated Contract Ceiling: $450,000 per base year.
+                </div>
+                <div class="rl-new">
+                  <span class="rl-label">+ After (SOW_v2_amendment0002.pdf)</span>
+                  Section 1.1 Proposal Submission Deadline: January 26, 2027 at 4:00 PM EST.<br>
+                  Section 1.2 Estimated Contract Ceiling: $525,000 per base year.
+                </div>
+              </div>
+              <div class="verifier-bar">
+                <span class="mono">Layer-0 + Blind Agent B: Exact substring match confirmed.</span>
+                <a href="sample-alert.html">Full email view →</a>
+              </div>
+            </div>
+
+            <div class="diff-panel" id="t2">
+              <div class="meta-row mono">
+                <span>CATEGORY: SCOPE / COMPLIANCE</span>
+                <span>OLD P.2 → NEW P.2</span>
+              </div>
+              <div class="redline mono">
+                <div class="rl-old">
+                  <span class="rl-label">− Before (SOW_v1_original.pdf)</span>
+                  Section 2.3 Cleaning Schedule: Monday through Friday, 6:00 PM to 10:00 PM.<br>
+                  Section 2.4 Covered Facilities: Building A and Building B (42,000 sq ft total).<br>
+                  Section 3.1 Insurance Requirement: General Liability minimum $1,000,000.
+                </div>
+                <div class="rl-new">
+                  <span class="rl-label">+ After (SOW_v2_amendment0002.pdf)</span>
+                  Section 2.3 Cleaning Schedule: Monday through Saturday (weekend cleaning added).<br>
+                  Section 2.4 Covered Facilities: Building A, Building B, and Annex C (51,500 sq ft total).<br>
+                  Section 3.1 Insurance Requirement: General Liability minimum $2,000,000.
+                </div>
+              </div>
+              <div class="verifier-bar">
+                <span class="mono">Impact: +9,500 sq ft &amp; weekend labor requires immediate repricing.</span>
+                <a href="sample-alert.html">Full email view →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="metrics-band">
+      <div class="wrap metrics-grid">
+        <div class="metric-cell">
+          <div class="metric-num serif">1 missed deadline</div>
+          <p class="metric-desc">Automatic proposal disqualification after weeks of capture work.</p>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-num serif">1 unpriced SOW shift</div>
+          <p class="metric-desc">Added square footage or weekend shifts erase base-year profit margin.</p>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-num serif">$99 / month</div>
+          <p class="metric-desc">Automated weekday diffing across your NAICS codes and active bids.</p>
+        </div>
+      </div>
+    </div>
+
+    <section class="editorial" id="methodology">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <div class="kicker mono">VERIFICATION ARCHITECTURE</div>
+            <h2 class="serif">Built like an audit trail, not a chatbot summary.</h2>
+          </div>
+          <p>
+            Generic AI summarizers miss buried footnotes or invent requirements that aren't in the solicitation. BidDiff enforces a deterministic three-stage verification gate before any alert reaches your inbox.
+          </p>
+        </div>
+
+        <div class="ledger">
+          <div class="ledger-row">
+            <div class="ledger-step mono">STAGE 01</div>
+            <h3 class="ledger-title">Logical Document Pairing</h3>
+            <p class="ledger-desc">
+              Every attachment on SAM.gov is validated via PDF structure and grouped by logical document family (<span class="mono">SOW_v1.pdf → SOW_v2_amendment0002.pdf</span>). Scanned or image-only PDFs are flagged explicitly instead of silently skipped.
+            </p>
+          </div>
+          <div class="ledger-row">
+            <div class="ledger-step mono">STAGE 02</div>
+            <h3 class="ledger-title">Layer-0 Diff &amp; Regex Safety Net</h3>
+            <p class="ledger-desc">
+              A deterministic page-indexed diff extracts exact removed/added hunks across single and cross-page spans. An independent regex safety net audits every added or removed date and dollar amount so zero numeric changes slip past.
+            </p>
+          </div>
+          <div class="ledger-row">
+            <div class="ledger-step mono">STAGE 03</div>
+            <h3 class="ledger-title">Dual-Agent Blind Verification</h3>
+            <p class="ledger-desc">
+              Agent A structures deadline, scope, pricing, and compliance impacts. Agent B reviews the raw PDF pages in a fresh blind context—confirming verbatim quote presence and downgrading any ungrounded claim to <span class="mono">FLAGGED_FOR_REVIEW</span>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="editorial" id="pricing">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <div class="kicker mono">STRAIGHTFORWARD PRICING</div>
+            <h2 class="serif">Flat monthly monitoring. Cancel anytime.</h2>
+          </div>
+          <p>
+            Designed for 8(a), SBA, WOSB, SDVOSB contractors and independent GovCon proposal consultants. No annual lock-in, no enterprise sales calls required.
+          </p>
+        </div>
+
+        <div class="pricing-grid">
+          <div class="plan featured">
+            <div>
+              <div class="plan-tag mono">FOR SMALL-BUSINESS BIDDERS</div>
+              <h3 class="serif">Starter Monitor</h3>
+              <div class="plan-price">$99 <span>/ month</span></div>
+              <p class="plan-note">Automated weekday morning alerts for active federal bidders.</p>
+              <ul class="plan-list">
+                <li>Up to 3 NAICS codes monitored daily</li>
+                <li>Up to 10 active SAM.gov Notice IDs watched</li>
+                <li>Dual-verified HTML &amp; plain-text email dossiers</li>
+                <li>Date &amp; dollar regex safety-net flags on every diff</li>
+              </ul>
+            </div>
+            <!-- Operator note: replace href with your live Stripe Payment Link -->
+            <a class="btn-primary" style="justify-content:center;width:100%;" id="starter-cta" href="mailto:alerts@biddiff.dev?subject=BidDiff%20Starter%20($99/mo)%20Onboarding&body=Hi%20BidDiff%20team%2C%0A%0APlease%20send%20the%20Stripe%20link%20for%20Starter%20(%2499%2Fmo).%0A%0AOur%20NAICS%20codes%3A%20%0AActive%20Notice%20IDs%3A%20">Activate Starter ($99/mo)</a>
+          </div>
+
+          <div class="plan">
+            <div>
+              <div class="plan-tag mono">FOR CAPTURE TEAMS &amp; CONSULTANTS</div>
+              <h3 class="serif">Capture Team Pro</h3>
+              <div class="plan-price">$249 <span>/ month</span></div>
+              <p class="plan-note">Multi-client routing for proposal writers and capture managers.</p>
+              <ul class="plan-list">
+                <li>Unlimited NAICS codes &amp; active Notice IDs</li>
+                <li>Dedicated per-client inbox routing &amp; set-aside filters</li>
+                <li>Priority 7:00 AM EST weekday delivery</li>
+                <li>Direct onboarding for active multi-document RFPs</li>
+              </ul>
+            </div>
+            <a class="btn-outline" id="pro-cta" href="mailto:alerts@biddiff.dev?subject=BidDiff%20Capture%20Team%20Pro%20($249/mo)%20Onboarding&body=Hi%20BidDiff%20team%2C%0A%0AWe%20want%20to%20set%20up%20Capture%20Team%20Pro%20(%24249%2Fmo).%0A%0ATeam%20emails%20%2F%20NAICS%3A%20">Request Capture Team Pro</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <div class="mono" style="font-size:12px;">BIDDIFF · FEDERAL PROCUREMENT AMENDMENT VERIFICATION</div>
+      <div style="display:flex;gap:20px;">
+        <a href="#methodology">Methodology</a>
+        <a href="sample-alert.html">Sample Alert</a>
+        <a href="#pricing">Pricing</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.tab-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('.tab-btn').forEach(function (b) {
+          b.classList.remove('active');
+          b.setAttribute('aria-selected', 'false');
+        });
+        document.querySelectorAll('.diff-panel').forEach(function (p) {
+          p.classList.remove('active');
+        });
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+        var target = document.getElementById(btn.getAttribute('data-tab'));
+        if (target) target.classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>
